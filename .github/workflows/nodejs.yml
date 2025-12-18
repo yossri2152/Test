@@ -1,0 +1,59 @@
+name: Node.js CI/CD on Amazon Linux
+
+on:
+  push:
+    branches: [ master ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Deploy to AWS EC2
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.34.224.223.85 }}
+          username: ${{ secrets.ec2-user }}
+          key: ${{ secrets.-----BEGIN RSA PRIVATE KEY-----
+MIIEowIBAAKCAQEAl6vdkxppbtvtcZ5yxve2ZBys5AkGpEZz8hYEEGrI96/DIdNa
+Bn+UIw0TSd99jx52JbMUNoSeZmjpyXj3lhcu0GbL1U7uYonCQXbHuEWYd9U9qB5h
+C1oXa+Sgh/FklI29dfcBd4EZy5s3Of8t5FPDGLqmsUUBjK/utb+9hnsET1MBpiMD
+wYkPiYCbFIkO+/VeTRS8t7TCLgenlvxfH3QGH+8lr9ox0rtemulWefoHyyo1BUB6
+GJqsSuNDaa1jRDUODgV94qRiQk5FcFVN41qNF5QjCB9+hp9OI+rkL4tgMzLcgzZV
+tyZDaVSpoGlx43oJQrxWz+4UMfb4WhtvOA5MYQIDAQABAoIBAFyhGSSTF9sdtAkV
+BPIhLSI9JRXrsUO4x20NJxRDs1MZ4+mPo8aeOgGiJaqTNKKoru1dTjXxjq/q2QUz
+vLnMlMmwTkKK/yntCldizJzs3C4rbIl1bD07m1xIeAYuVggn/JLD9QBgNznTJMpl
+30g4I8nBjLZs94JNnFMhtAUiskIi9fjXl71JwMEXCJsoFrS0jXtgXSXYeE++jxZh
++nwX36OX1k3rF66ekfuzuRSo++soyW4sLL5L6zn9dw1oxEMXdZXB5GpiA9LKa0Jh
+43JDX7jYVVChUvdGuZoHFtVjbdOM4vZaiRp7ZRxgWxQrIs5H8rssQBOVQ51WHCfy
+WWMOFnUCgYEAyb1zl1YOh56MPU0QLRd2BCpyFWUfYqGSGd37XABFcIXrhli7pwNr
+XX52lse3aGQG99qkFz9E3A7AiJW95hjWy1aSH8XXgaFH+DPAcxtExsLOs32OjaXw
+DtK9KOy/VpmWybRywMABBJXnv0tD/Hc8GX1J/83Vx0DiJJeEEUneJ4sCgYEAwHb/
+xDFktR6NblZUMHzrQF9l+/Je8TdceDT25qV2uF+qsWxiK3J/nmS7OSqwrm687Llk
+MP7ZlJyo4ru787oDfZjJAKpG8Z/aQ9ENCV58+xCVRdVLANNRot9Z2HmNMGKyBxUP
+LF8Ytjv7/BC7uf3fxKexS0xUxgOjTssTVqfUOUMCgYBKq12aWRbdqZhcpCZlmjZr
+Sk6Zjqk0N3s9KcV8gvkwsdDAFB24rnJR05oPKvK+p69Qk9OCaz+Qd8FZjJsSDIWM
+E4nYSsD+UPSzcGw97ozhSH97PfDCivW0dtneyOn1IroGBE0o/Kgjy1xQmIocawGK
+qa33CXej3WcWhiIyx/V7CwKBgQCPHa3w2P3XBKIMoxs1dx6EHqw6Xi8lVZJoPJJA
+TlfqoBDQoBSb1Cd7w9HIn6sD+op3yR/sowVuUdPvzcPkZ7TCx0LoQLZCZCisdx4n
+kmCDXQBzDjkYowq4fzdTFofbq/hP9ePzjb9Ve2NUO6ksk9C6biwTHu6G1BuysqVt
+sZzI+wKBgF3EoGBEIGMiK4KBE174kCqBUOgvAgr3piBJSgoz+ucG5lKQD+n39owW
+TatLAipNARn3/biG6LW5d8hKdzddbeRZ7HIg0n7j2GsrGtS2QDVAjht71NOHWPQC
+vtVbsuK1SaDc6QPU7cI1HqFOw2xbTCOAgLpO8noeEsaIdKogLQVn
+-----END RSA PRIVATE KEY----- }}
+          source: "./"
+          target: "/var/www/your_project_directory"
+
+      - name: Restart PM2 application
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.REMOTE_HOST }}
+          username: ${{ secrets.REMOTE_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd /var/www/your_project_directory
+            pm2 reload all
